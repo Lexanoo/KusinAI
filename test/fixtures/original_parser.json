@@ -1,0 +1,1127 @@
+{
+ "intents": [
+  {
+   "phrase": "next step",
+   "intent": {
+    "type": "next"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "Next na",
+   "intent": {
+    "type": "next"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "susunod",
+   "intent": {
+    "type": "next"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "tapos na",
+   "intent": {
+    "type": "next"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "go back",
+   "intent": {
+    "type": "prev"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "balik tayo",
+   "intent": {
+    "type": "prev"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "repeat that",
+   "intent": {
+    "type": "repeat"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "pakiulit po",
+   "intent": {
+    "type": "repeat"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "ano ulit?",
+   "intent": {
+    "type": "repeat"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "what step am I on",
+   "intent": {
+    "type": "status"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "nasaan na tayo",
+   "intent": {
+    "type": "status"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "step 3",
+   "intent": {
+    "type": "goto",
+    "step": 3
+   },
+   "duration": null
+  },
+  {
+   "phrase": "go to step five",
+   "intent": {
+    "type": "goto",
+    "step": 5
+   },
+   "duration": null
+  },
+  {
+   "phrase": "hakbang tatlo",
+   "intent": {
+    "type": "goto",
+    "step": 3
+   },
+   "duration": null
+  },
+  {
+   "phrase": "pangatlong hakbang",
+   "intent": {
+    "type": "goto",
+    "step": 3
+   },
+   "duration": null
+  },
+  {
+   "phrase": "the second step",
+   "intent": {
+    "type": "goto",
+    "step": 2
+   },
+   "duration": null
+  },
+  {
+   "phrase": "set a timer for 10 minutes",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 600
+   },
+   "duration": 600
+  },
+  {
+   "phrase": "Mag-timer ng 5 minuto",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 300
+   },
+   "duration": 300
+  },
+  {
+   "phrase": "set a timer for 1 hour 15 minutes",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 4500
+   },
+   "duration": 4500
+  },
+  {
+   "phrase": "timer for an hour and a half",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 5400
+   },
+   "duration": 5400
+  },
+  {
+   "phrase": "limang minuto",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 300
+   },
+   "duration": 300
+  },
+  {
+   "phrase": "singko minutos",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 300
+   },
+   "duration": 300
+  },
+  {
+   "phrase": "dalawampu't limang minuto",
+   "intent": {
+    "type": "unknown",
+    "text": "dalawampu't limang minuto"
+   },
+   "duration": 1500
+  },
+  {
+   "phrase": "set a timer",
+   "intent": {
+    "type": "timer-set",
+    "seconds": null
+   },
+   "duration": null
+  },
+  {
+   "phrase": "how much time is left",
+   "intent": {
+    "type": "timer-check"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "ilang minuto pa",
+   "intent": {
+    "type": "timer-check"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "cancel the timer",
+   "intent": {
+    "type": "timer-cancel"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "itigil ang timer",
+   "intent": {
+    "type": "timer-cancel"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "5 minutes",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 300
+   },
+   "duration": 300
+  },
+  {
+   "phrase": "twenty seconds",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 20
+   },
+   "duration": 20
+  },
+  {
+   "phrase": "is it cooked yet?",
+   "intent": {
+    "type": "doneness"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "luto na ba?",
+   "intent": {
+    "type": "doneness"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "okay na ba?",
+   "intent": {
+    "type": "doneness"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "how long does this take",
+   "intent": {
+    "type": "duration"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "gaano katagal",
+   "intent": {
+    "type": "duration"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "what ingredients do I need?",
+   "intent": {
+    "type": "ingredients"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "ano'ng mga sangkap?",
+   "intent": {
+    "type": "ingredients"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "how much soy sauce do I need",
+   "intent": {
+    "type": "ingredient-amount",
+    "query": "soy sauce"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "ilang bawang ang kailangan",
+   "intent": {
+    "type": "ingredient-amount",
+    "query": "bawang"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "I don't have vinegar",
+   "intent": {
+    "type": "unknown",
+    "text": "I don't have vinegar"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "walang suka",
+   "intent": {
+    "type": "substitute",
+    "query": "suka"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "what can I use instead of bay leaves",
+   "intent": {
+    "type": "substitute",
+    "query": "bay leaves"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "ubos na ang patis",
+   "intent": {
+    "type": "substitute",
+    "query": "patis"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "substitute for tamarind",
+   "intent": {
+    "type": "substitute",
+    "query": "tamarind"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "any tips?",
+   "intent": {
+    "type": "tip"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "may tip ka ba?",
+   "intent": {
+    "type": "tip"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "thank you",
+   "intent": {
+    "type": "thanks"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "salamat po",
+   "intent": {
+    "type": "thanks"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "help",
+   "intent": {
+    "type": "help"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "ano ang kaya mo",
+   "intent": {
+    "type": "help"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "start",
+   "intent": {
+    "type": "next"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "simulan na natin",
+   "intent": {
+    "type": "next"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "let's go",
+   "intent": {
+    "type": "next"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "sige",
+   "intent": {
+    "type": "next"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "blah blah",
+   "intent": {
+    "type": "unknown",
+    "text": "blah blah"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "chicken adobo",
+   "intent": {
+    "type": "unknown",
+    "text": "chicken adobo"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "Hey KusinAI next step",
+   "intent": {
+    "type": "next"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "I ran out of garlic",
+   "intent": {
+    "type": "substitute",
+    "query": "garlic"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "no peanut butter",
+   "intent": {
+    "type": "substitute",
+    "query": "peanut butter"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "how many eggplants",
+   "intent": {
+    "type": "ingredient-amount",
+    "query": "eggplants"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "set an alarm for thirty minutes",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 1800
+   },
+   "duration": 1800
+  },
+  {
+   "phrase": "remind me in 2 minutes",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 120
+   },
+   "duration": 120
+  },
+  {
+   "phrase": "paalala sa labinlimang minuto",
+   "intent": {
+    "type": "timer-set",
+    "seconds": 900
+   },
+   "duration": 900
+  },
+  {
+   "phrase": "time remaining",
+   "intent": {
+    "type": "timer-check"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "what's the progress",
+   "intent": {
+    "type": "status"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "turn off the alarm",
+   "intent": {
+    "type": "timer-cancel"
+   },
+   "duration": null
+  },
+  {
+   "phrase": "kailangan ko ng tulong",
+   "intent": {
+    "type": "ingredients"
+   },
+   "duration": null
+  }
+ ],
+ "stepDurations": [
+  {
+   "step": "Combine chicken, soy sauce, vinegar, garlic, bay leaves, and peppercorns in a bowl. Marinate for at least 30 minutes.",
+   "seconds": 1800
+  },
+  {
+   "step": "Heat oil in a large pan over medium-high heat. Remove chicken from marinade (save the marinade).",
+   "seconds": null
+  },
+  {
+   "step": "Brown the chicken pieces on all sides, about 3-4 minutes per side, until golden.",
+   "seconds": 240
+  },
+  {
+   "step": "Pour the reserved marinade over the chicken. Add ½ cup water.",
+   "seconds": null
+  },
+  {
+   "step": "Bring to a boil, then reduce heat to low. Cover and simmer for 30 minutes.",
+   "seconds": 1800
+  },
+  {
+   "step": "Uncover and simmer for another 10 minutes until sauce thickens and coats the chicken.",
+   "seconds": 600
+  },
+  {
+   "step": "Taste and adjust seasoning. Serve hot with steamed white rice.",
+   "seconds": null
+  },
+  {
+   "step": "In a large pot, bring 8 cups of water to a boil. Add pork ribs and onion.",
+   "seconds": null
+  },
+  {
+   "step": "Boil for 5 minutes, then skim off the foam that rises to the surface.",
+   "seconds": 300
+  },
+  {
+   "step": "Add the tomatoes and tamarind. Simmer for 30 minutes until pork is tender.",
+   "seconds": 1800
+  },
+  {
+   "step": "Add radish and cook for 5 minutes.",
+   "seconds": 300
+  },
+  {
+   "step": "Add eggplant and cook for 3 minutes.",
+   "seconds": 180
+  },
+  {
+   "step": "Add kangkong and fish sauce. Cook for 2 minutes.",
+   "seconds": 120
+  },
+  {
+   "step": "Taste and adjust sourness and saltiness. Serve hot with rice and fish sauce on the side.",
+   "seconds": null
+  },
+  {
+   "step": "Boil pork belly in water with salt, bay leaves, peppercorns, and garlic for 45 minutes until tender.",
+   "seconds": 2700
+  },
+  {
+   "step": "Remove pork and let it cool completely. Pat dry with paper towels.",
+   "seconds": null
+  },
+  {
+   "step": "Refrigerate uncovered for at least 2 hours or overnight to dry out the skin.",
+   "seconds": 7200
+  },
+  {
+   "step": "Heat oil in a deep pan to 180°C (350°F). Oil should be deep enough to submerge the pork.",
+   "seconds": null
+  },
+  {
+   "step": "Carefully lower the pork belly into the hot oil, skin side down first.",
+   "seconds": null
+  },
+  {
+   "step": "Fry for 15-20 minutes, turning occasionally, until skin is golden and very crispy.",
+   "seconds": 1200
+  },
+  {
+   "step": "Drain on paper towels, chop into pieces, and serve with lechon sauce or vinegar.",
+   "seconds": null
+  },
+  {
+   "step": "Blanch beef shank in boiling water for 5 minutes, then drain and rinse.",
+   "seconds": 300
+  },
+  {
+   "step": "In a large pot, add blanched beef, onion, and 12 cups of water. Bring to boil.",
+   "seconds": null
+  },
+  {
+   "step": "Reduce heat and simmer for 1.5 to 2 hours until meat is very tender.",
+   "seconds": 7200
+  },
+  {
+   "step": "Skim foam and fat from the surface regularly.",
+   "seconds": null
+  },
+  {
+   "step": "Add corn pieces and cook for 15 minutes.",
+   "seconds": 900
+  },
+  {
+   "step": "Add pechay and fish sauce. Cook for 3 minutes.",
+   "seconds": 180
+  },
+  {
+   "step": "Season to taste. Serve piping hot with steamed rice.",
+   "seconds": null
+  },
+  {
+   "step": "Boil oxtail in water for 10 minutes. Drain and rinse to remove impurities.",
+   "seconds": 600
+  },
+  {
+   "step": "In a clean pot, simmer oxtail with water and onion for 1.5 hours until tender.",
+   "seconds": 5400
+  },
+  {
+   "step": "Remove oxtail and reserve the broth.",
+   "seconds": null
+  },
+  {
+   "step": "In the same pot, sauté garlic and onion in oil until fragrant.",
+   "seconds": null
+  },
+  {
+   "step": "Add peanut butter and reserved broth. Stir well to combine.",
+   "seconds": null
+  },
+  {
+   "step": "Add oxtail back in. Simmer for 15 minutes.",
+   "seconds": 900
+  },
+  {
+   "step": "Add eggplant and banana blossom. Cook for 10 minutes. Serve with bagoong.",
+   "seconds": 600
+  },
+  {
+   "step": "Sauté garlic and onion in oil until softened, about 2 minutes.",
+   "seconds": 120
+  },
+  {
+   "step": "Add meat and cook until no longer pink, about 5 minutes.",
+   "seconds": 300
+  },
+  {
+   "step": "Add carrots and cook for 2 minutes.",
+   "seconds": 120
+  },
+  {
+   "step": "Add cabbage and soy sauce. Stir well.",
+   "seconds": null
+  },
+  {
+   "step": "Add broth or water (½ cup) and bring to a boil.",
+   "seconds": null
+  },
+  {
+   "step": "Add canton noodles and toss to combine. Cook for 3-5 minutes until noodles soften.",
+   "seconds": 300
+  },
+  {
+   "step": "Season to taste. Serve with calamansi halves on the side.",
+   "seconds": null
+  }
+ ],
+ "formats": [
+  {
+   "s": 0,
+   "en": "0 seconds",
+   "fil": "0 segundo"
+  },
+  {
+   "s": 1,
+   "en": "1 second",
+   "fil": "1 segundo"
+  },
+  {
+   "s": 45,
+   "en": "45 seconds",
+   "fil": "45 segundo"
+  },
+  {
+   "s": 60,
+   "en": "1 minute",
+   "fil": "1 minuto"
+  },
+  {
+   "s": 90,
+   "en": "1 minute and 30 seconds",
+   "fil": "1 minuto at 30 segundo"
+  },
+  {
+   "s": 300,
+   "en": "5 minutes",
+   "fil": "5 minuto"
+  },
+  {
+   "s": 330,
+   "en": "5 minutes and 30 seconds",
+   "fil": "5 minuto at 30 segundo"
+  },
+  {
+   "s": 3600,
+   "en": "1 hour",
+   "fil": "1 oras"
+  },
+  {
+   "s": 3661,
+   "en": "1 hour and 1 minute and 1 second",
+   "fil": "1 oras at 1 minuto at 1 segundo"
+  },
+  {
+   "s": 5400,
+   "en": "1 hour and 30 minutes",
+   "fil": "1 oras at 30 minuto"
+  },
+  {
+   "s": 7200,
+   "en": "2 hours",
+   "fil": "2 oras"
+  }
+ ],
+ "speech": [
+  {
+   "text": "Combine chicken, soy sauce, vinegar, garlic, bay leaves, and peppercorns in a bowl. Marinate for at least 30 minutes.",
+   "en": "Combine chicken, soy sauce, vinegar, garlic, bay leaves, and peppercorns in a bowl. Marinate for at least 30 minutes.",
+   "fil": "Combine chicken, soy sauce, vinegar, garlic, bay leaves, and peppercorns in a bowl. Marinate for at least 30 minutes."
+  },
+  {
+   "text": "Heat oil in a large pan over medium-high heat. Remove chicken from marinade (save the marinade).",
+   "en": "Heat oil in a large pan over medium-high heat. Remove chicken from marinade (save the marinade).",
+   "fil": "Heat oil in a large pan over medium-high heat. Remove chicken from marinade (save the marinade)."
+  },
+  {
+   "text": "Brown the chicken pieces on all sides, about 3-4 minutes per side, until golden.",
+   "en": "Brown the chicken pieces on all sides, about 3-4 minutes per side, until golden.",
+   "fil": "Brown the chicken pieces on all sides, about 3-4 minutes per side, until golden."
+  },
+  {
+   "text": "Pour the reserved marinade over the chicken. Add ½ cup water.",
+   "en": "Pour the reserved marinade over the chicken. Add half cup water.",
+   "fil": "Pour the reserved marinade over the chicken. Add kalahating cup water."
+  },
+  {
+   "text": "Bring to a boil, then reduce heat to low. Cover and simmer for 30 minutes.",
+   "en": "Bring to a boil, then reduce heat to low. Cover and simmer for 30 minutes.",
+   "fil": "Bring to a boil, then reduce heat to low. Cover and simmer for 30 minutes."
+  },
+  {
+   "text": "Uncover and simmer for another 10 minutes until sauce thickens and coats the chicken.",
+   "en": "Uncover and simmer for another 10 minutes until sauce thickens and coats the chicken.",
+   "fil": "Uncover and simmer for another 10 minutes until sauce thickens and coats the chicken."
+  },
+  {
+   "text": "Taste and adjust seasoning. Serve hot with steamed white rice.",
+   "en": "Taste and adjust seasoning. Serve hot with steamed white rice.",
+   "fil": "Taste and adjust seasoning. Serve hot with steamed white rice."
+  },
+  {
+   "text": "1 kg of Chicken pieces",
+   "en": "1 kilo of Chicken pieces",
+   "fil": "1 kilo of Chicken pieces"
+  },
+  {
+   "text": "½ cup of Soy sauce",
+   "en": "half cup of Soy sauce",
+   "fil": "kalahating cup of Soy sauce"
+  },
+  {
+   "text": "¼ cup of White vinegar",
+   "en": "a quarter cup of White vinegar",
+   "fil": "sangkapat na cup of White vinegar"
+  },
+  {
+   "text": "8 cloves of Garlic cloves",
+   "en": "8 cloves of Garlic cloves",
+   "fil": "8 cloves of Garlic cloves"
+  },
+  {
+   "text": "3 pieces of Bay leaves",
+   "en": "3 pieces of Bay leaves",
+   "fil": "3 pieces of Bay leaves"
+  },
+  {
+   "text": "1 tsp of Black peppercorns",
+   "en": "1 teaspoon of Black peppercorns",
+   "fil": "1 teaspoon of Black peppercorns"
+  },
+  {
+   "text": "In a large pot, bring 8 cups of water to a boil. Add pork ribs and onion.",
+   "en": "In a large pot, bring 8 cups of water to a boil. Add pork ribs and onion.",
+   "fil": "In a large pot, bring 8 cups of water to a boil. Add pork ribs and onion."
+  },
+  {
+   "text": "Boil for 5 minutes, then skim off the foam that rises to the surface.",
+   "en": "Boil for 5 minutes, then skim off the foam that rises to the surface.",
+   "fil": "Boil for 5 minutes, then skim off the foam that rises to the surface."
+  },
+  {
+   "text": "Add the tomatoes and tamarind. Simmer for 30 minutes until pork is tender.",
+   "en": "Add the tomatoes and tamarind. Simmer for 30 minutes until pork is tender.",
+   "fil": "Add the tomatoes and tamarind. Simmer for 30 minutes until pork is tender."
+  },
+  {
+   "text": "Add radish and cook for 5 minutes.",
+   "en": "Add radish and cook for 5 minutes.",
+   "fil": "Add radish and cook for 5 minutes."
+  },
+  {
+   "text": "Add eggplant and cook for 3 minutes.",
+   "en": "Add eggplant and cook for 3 minutes.",
+   "fil": "Add eggplant and cook for 3 minutes."
+  },
+  {
+   "text": "Add kangkong and fish sauce. Cook for 2 minutes.",
+   "en": "Add kangkong and fish sauce. Cook for 2 minutes.",
+   "fil": "Add kangkong and fish sauce. Cook for 2 minutes."
+  },
+  {
+   "text": "Taste and adjust sourness and saltiness. Serve hot with rice and fish sauce on the side.",
+   "en": "Taste and adjust sourness and saltiness. Serve hot with rice and fish sauce on the side.",
+   "fil": "Taste and adjust sourness and saltiness. Serve hot with rice and fish sauce on the side."
+  },
+  {
+   "text": "1 kg of Pork ribs",
+   "en": "1 kilo of Pork ribs",
+   "fil": "1 kilo of Pork ribs"
+  },
+  {
+   "text": "200g of Tamarind",
+   "en": "200 grams of Tamarind",
+   "fil": "200 gramo of Tamarind"
+  },
+  {
+   "text": "1 bunch of Kangkong (water spinach)",
+   "en": "1 bunch of Kangkong (water spinach)",
+   "fil": "1 bunch of Kangkong (water spinach)"
+  },
+  {
+   "text": "2 pieces of Radish",
+   "en": "2 pieces of Radish",
+   "fil": "2 pieces of Radish"
+  },
+  {
+   "text": "2 pieces of Eggplant",
+   "en": "2 pieces of Eggplant",
+   "fil": "2 pieces of Eggplant"
+  },
+  {
+   "text": "3 tbsp of Fish sauce (patis)",
+   "en": "3 tablespoon of Fish sauce (patis)",
+   "fil": "3 tablespoon of Fish sauce (patis)"
+  },
+  {
+   "text": "Boil pork belly in water with salt, bay leaves, peppercorns, and garlic for 45 minutes until tender.",
+   "en": "Boil pork belly in water with salt, bay leaves, peppercorns, and garlic for 45 minutes until tender.",
+   "fil": "Boil pork belly in water with salt, bay leaves, peppercorns, and garlic for 45 minutes until tender."
+  },
+  {
+   "text": "Remove pork and let it cool completely. Pat dry with paper towels.",
+   "en": "Remove pork and let it cool completely. Pat dry with paper towels.",
+   "fil": "Remove pork and let it cool completely. Pat dry with paper towels."
+  },
+  {
+   "text": "Refrigerate uncovered for at least 2 hours or overnight to dry out the skin.",
+   "en": "Refrigerate uncovered for at least 2 hours or overnight to dry out the skin.",
+   "fil": "Refrigerate uncovered for at least 2 hours or overnight to dry out the skin."
+  },
+  {
+   "text": "Heat oil in a deep pan to 180°C (350°F). Oil should be deep enough to submerge the pork.",
+   "en": "Heat oil in a deep pan to 180 degrees Celsius (350 degrees Fahrenheit). Oil should be deep enough to submerge the pork.",
+   "fil": "Heat oil in a deep pan to 180 degrees Celsius (350 degrees Fahrenheit). Oil should be deep enough to submerge the pork."
+  },
+  {
+   "text": "Carefully lower the pork belly into the hot oil, skin side down first.",
+   "en": "Carefully lower the pork belly into the hot oil, skin side down first.",
+   "fil": "Carefully lower the pork belly into the hot oil, skin side down first."
+  },
+  {
+   "text": "Fry for 15-20 minutes, turning occasionally, until skin is golden and very crispy.",
+   "en": "Fry for 15-20 minutes, turning occasionally, until skin is golden and very crispy.",
+   "fil": "Fry for 15-20 minutes, turning occasionally, until skin is golden and very crispy."
+  },
+  {
+   "text": "Drain on paper towels, chop into pieces, and serve with lechon sauce or vinegar.",
+   "en": "Drain on paper towels, chop into pieces, and serve with lechon sauce or vinegar.",
+   "fil": "Drain on paper towels, chop into pieces, and serve with lechon sauce or vinegar."
+  },
+  {
+   "text": "1.5 kg of Pork belly",
+   "en": "one and a half kilo of Pork belly",
+   "fil": "isa't kalahating kilo of Pork belly"
+  },
+  {
+   "text": "2 tbsp of Salt",
+   "en": "2 tablespoon of Salt",
+   "fil": "2 tablespoon of Salt"
+  },
+  {
+   "text": "5 pieces of Bay leaves",
+   "en": "5 pieces of Bay leaves",
+   "fil": "5 pieces of Bay leaves"
+  },
+  {
+   "text": "1 tbsp of Peppercorns",
+   "en": "1 tablespoon of Peppercorns",
+   "fil": "1 tablespoon of Peppercorns"
+  },
+  {
+   "text": "1 head of Garlic",
+   "en": "1 head of Garlic",
+   "fil": "1 head of Garlic"
+  },
+  {
+   "text": "for deep frying of Cooking oil",
+   "en": "for deep frying of Cooking oil",
+   "fil": "for deep frying of Cooking oil"
+  },
+  {
+   "text": "Blanch beef shank in boiling water for 5 minutes, then drain and rinse.",
+   "en": "Blanch beef shank in boiling water for 5 minutes, then drain and rinse.",
+   "fil": "Blanch beef shank in boiling water for 5 minutes, then drain and rinse."
+  },
+  {
+   "text": "In a large pot, add blanched beef, onion, and 12 cups of water. Bring to boil.",
+   "en": "In a large pot, add blanched beef, onion, and 12 cups of water. Bring to boil.",
+   "fil": "In a large pot, add blanched beef, onion, and 12 cups of water. Bring to boil."
+  },
+  {
+   "text": "Reduce heat and simmer for 1.5 to 2 hours until meat is very tender.",
+   "en": "Reduce heat and simmer for one and a half to 2 hours until meat is very tender.",
+   "fil": "Reduce heat and simmer for isa't kalahati to 2 hours until meat is very tender."
+  },
+  {
+   "text": "Skim foam and fat from the surface regularly.",
+   "en": "Skim foam and fat from the surface regularly.",
+   "fil": "Skim foam and fat from the surface regularly."
+  },
+  {
+   "text": "Add corn pieces and cook for 15 minutes.",
+   "en": "Add corn pieces and cook for 15 minutes.",
+   "fil": "Add corn pieces and cook for 15 minutes."
+  },
+  {
+   "text": "Add pechay and fish sauce. Cook for 3 minutes.",
+   "en": "Add pechay and fish sauce. Cook for 3 minutes.",
+   "fil": "Add pechay and fish sauce. Cook for 3 minutes."
+  },
+  {
+   "text": "Season to taste. Serve piping hot with steamed rice.",
+   "en": "Season to taste. Serve piping hot with steamed rice.",
+   "fil": "Season to taste. Serve piping hot with steamed rice."
+  },
+  {
+   "text": "1.5 kg of Beef shank with marrow",
+   "en": "one and a half kilo of Beef shank with marrow",
+   "fil": "isa't kalahating kilo of Beef shank with marrow"
+  },
+  {
+   "text": "2 pieces of Corn on the cob",
+   "en": "2 pieces of Corn on the cob",
+   "fil": "2 pieces of Corn on the cob"
+  },
+  {
+   "text": "1 bunch of Pechay (bok choy)",
+   "en": "1 bunch of Pechay (bok choy)",
+   "fil": "1 bunch of Pechay (bok choy)"
+  },
+  {
+   "text": "1 large of Onion",
+   "en": "1 large of Onion",
+   "fil": "1 large of Onion"
+  },
+  {
+   "text": "3 tbsp of Fish sauce",
+   "en": "3 tablespoon of Fish sauce",
+   "fil": "3 tablespoon of Fish sauce"
+  },
+  {
+   "text": "Boil oxtail in water for 10 minutes. Drain and rinse to remove impurities.",
+   "en": "Boil oxtail in water for 10 minutes. Drain and rinse to remove impurities.",
+   "fil": "Boil oxtail in water for 10 minutes. Drain and rinse to remove impurities."
+  },
+  {
+   "text": "In a clean pot, simmer oxtail with water and onion for 1.5 hours until tender.",
+   "en": "In a clean pot, simmer oxtail with water and onion for one and a half hours until tender.",
+   "fil": "In a clean pot, simmer oxtail with water and onion for isa't kalahati hours until tender."
+  },
+  {
+   "text": "Remove oxtail and reserve the broth.",
+   "en": "Remove oxtail and reserve the broth.",
+   "fil": "Remove oxtail and reserve the broth."
+  },
+  {
+   "text": "In the same pot, sauté garlic and onion in oil until fragrant.",
+   "en": "In the same pot, sauté garlic and onion in oil until fragrant.",
+   "fil": "In the same pot, sauté garlic and onion in oil until fragrant."
+  },
+  {
+   "text": "Add peanut butter and reserved broth. Stir well to combine.",
+   "en": "Add peanut butter and reserved broth. Stir well to combine.",
+   "fil": "Add peanut butter and reserved broth. Stir well to combine."
+  },
+  {
+   "text": "Add oxtail back in. Simmer for 15 minutes.",
+   "en": "Add oxtail back in. Simmer for 15 minutes.",
+   "fil": "Add oxtail back in. Simmer for 15 minutes."
+  },
+  {
+   "text": "Add eggplant and banana blossom. Cook for 10 minutes. Serve with bagoong.",
+   "en": "Add eggplant and banana blossom. Cook for 10 minutes. Serve with bagoong.",
+   "fil": "Add eggplant and banana blossom. Cook for 10 minutes. Serve with bagoong."
+  },
+  {
+   "text": "1.5 kg of Oxtail",
+   "en": "one and a half kilo of Oxtail",
+   "fil": "isa't kalahating kilo of Oxtail"
+  },
+  {
+   "text": "1 cup of Peanut butter",
+   "en": "1 cup of Peanut butter",
+   "fil": "1 cup of Peanut butter"
+  },
+  {
+   "text": "1 cup of Banana blossom",
+   "en": "1 cup of Banana blossom",
+   "fil": "1 cup of Banana blossom"
+  },
+  {
+   "text": "2 pieces of Eggplant",
+   "en": "2 pieces of Eggplant",
+   "fil": "2 pieces of Eggplant"
+  },
+  {
+   "text": "½ cup of Bagoong (shrimp paste)",
+   "en": "half cup of Bagoong (shrimp paste)",
+   "fil": "kalahating cup of Bagoong (shrimp paste)"
+  },
+  {
+   "text": "Sauté garlic and onion in oil until softened, about 2 minutes.",
+   "en": "Sauté garlic and onion in oil until softened, about 2 minutes.",
+   "fil": "Sauté garlic and onion in oil until softened, about 2 minutes."
+  },
+  {
+   "text": "Add meat and cook until no longer pink, about 5 minutes.",
+   "en": "Add meat and cook until no longer pink, about 5 minutes.",
+   "fil": "Add meat and cook until no longer pink, about 5 minutes."
+  },
+  {
+   "text": "Add carrots and cook for 2 minutes.",
+   "en": "Add carrots and cook for 2 minutes.",
+   "fil": "Add carrots and cook for 2 minutes."
+  },
+  {
+   "text": "Add cabbage and soy sauce. Stir well.",
+   "en": "Add cabbage and soy sauce. Stir well.",
+   "fil": "Add cabbage and soy sauce. Stir well."
+  },
+  {
+   "text": "Add broth or water (½ cup) and bring to a boil.",
+   "en": "Add broth or water (half cup) and bring to a boil.",
+   "fil": "Add broth or water (kalahating cup) and bring to a boil."
+  },
+  {
+   "text": "Add canton noodles and toss to combine. Cook for 3-5 minutes until noodles soften.",
+   "en": "Add canton noodles and toss to combine. Cook for 3-5 minutes until noodles soften.",
+   "fil": "Add canton noodles and toss to combine. Cook for 3-5 minutes until noodles soften."
+  },
+  {
+   "text": "Season to taste. Serve with calamansi halves on the side.",
+   "en": "Season to taste. Serve with calamansi halves on the side.",
+   "fil": "Season to taste. Serve with calamansi halves on the side."
+  },
+  {
+   "text": "250g of Canton noodles",
+   "en": "250 grams of Canton noodles",
+   "fil": "250 gramo of Canton noodles"
+  },
+  {
+   "text": "200g of Chicken or pork",
+   "en": "200 grams of Chicken or pork",
+   "fil": "200 gramo of Chicken or pork"
+  },
+  {
+   "text": "1 cup julienned of Carrots",
+   "en": "1 cup julienned of Carrots",
+   "fil": "1 cup julienned of Carrots"
+  },
+  {
+   "text": "2 cups shredded of Cabbage",
+   "en": "2 cups shredded of Cabbage",
+   "fil": "2 cups shredded of Cabbage"
+  },
+  {
+   "text": "3 tbsp of Soy sauce",
+   "en": "3 tablespoon of Soy sauce",
+   "fil": "3 tablespoon of Soy sauce"
+  },
+  {
+   "text": "4 pieces of Calamansi",
+   "en": "4 pieces of Calamansi",
+   "fil": "4 pieces of Calamansi"
+  },
+  {
+   "text": "🎉 Congratulations! You've finished cooking Chicken Adobo! Kain na! 🍚",
+   "en": "Congratulations! You've finished cooking Chicken Adobo! Kain na!",
+   "fil": "Congratulations! You've finished cooking Chicken Adobo! Kain na!"
+  },
+  {
+   "text": "Timer set for 5 minutes. I'll let you know when it's done. ⏱️",
+   "en": "Timer set for 5 minutes. I'll let you know when it's done.",
+   "fil": "Timer set for 5 minutes. I'll let you know when it's done."
+  },
+  {
+   "text": "Mga 1.5 kg na baka, 1.5 oras",
+   "en": "Mga one and a half kilo na baka, one and a half oras",
+   "fil": "Mga isa't kalahating kilo na baka, isa't kalahating oras"
+  }
+ ]
+}

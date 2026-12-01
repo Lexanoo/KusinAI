@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "665431208802",
+    "project_id": "kusinai-b7c14",
+    "storage_bucket": "kusinai-b7c14.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:665431208802:android:4e37c75e685021defa723b",
+        "android_client_info": {
+          "package_name": "com.kusinai.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "665431208802-6ml5a4pjc3fo2d8lak1ncs6g511jlr51.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kusinai.app",
+            "certificate_hash": "bdb47ef1bd65a142385383cfca3c3e0eb9bea1b6"
+          }
+        },
+        {
+          "client_id": "665431208802-fhrr9989mefem3sklkq5ajne0l1dkf90.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfacYFQJA25A13QKXByN8REIbNk71P-fc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "665431208802-fhrr9989mefem3sklkq5ajne0l1dkf90.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

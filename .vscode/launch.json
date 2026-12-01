@@ -1,0 +1,22 @@
+{
+  // Every run passes the keys in env.json (copy env.example.json to env.json and fill it in).
+  // Without SUPABASE_URL / SUPABASE_ANON_KEY the app keeps everything on the phone and never syncs.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "KusinAI (debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=env.json"]
+    },
+    {
+      "name": "KusinAI (release)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "release",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=env.json"]
+    }
+  ]
+}
