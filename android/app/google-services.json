@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "665431208802",
+    "firebase_url": "https://kusinai-b7c14-default-rtdb.firebaseio.com",
     "project_id": "kusinai-b7c14",
     "storage_bucket": "kusinai-b7c14.firebasestorage.app"
   },
@@ -19,6 +20,14 @@
           "android_info": {
             "package_name": "com.kusinai.app",
             "certificate_hash": "bdb47ef1bd65a142385383cfca3c3e0eb9bea1b6"
+          }
+        },
+        {
+          "client_id": "665431208802-9vovfgop2nrjl6goe2c5mtdl2tp3ga4s.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kusinai.app",
+            "certificate_hash": "ad5e84d5f6c6ccc666cdfff74b01594054cbed50"
           }
         },
         {

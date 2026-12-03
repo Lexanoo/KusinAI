@@ -126,10 +126,10 @@ void main() {
       await _settle(tester);
       expect(find.text('Dishes with gata'), findsOneWidget);
       expect(find.text('Laing'), findsOneWidget);
-      expect(find.text('Not in the app yet'), findsNothing);
+      expect(find.text('No recipes found'), findsNothing);
       await tester.enterText(find.byType(TextField).first, 'pancit habhab');
       await _settle(tester);
-      expect(find.text('Not in the app yet'), findsOneWidget);
+      expect(find.text('No recipes found'), findsOneWidget);
       await tester.enterText(find.byType(TextField).first, '');
       await _settle(tester);
       tester.testTextInput.hide();

@@ -200,7 +200,8 @@ AssistantCard _recipeCard(Recipe r, Lang lang) => RecipeCard(
       difficulty: lang == Lang.fil ? _difficultyFil[r.difficulty] ?? r.difficulty : r.difficulty,
     );
 
-AssistantCard get _menuCard => MenuCard([for (final r in recipes) (name: r.name, image: r.image, minutes: r.totalMinutes)]);
+/// Every dish in the app, as tappable tiles.
+AssistantCard get menuCard => MenuCard([for (final r in recipes) (name: r.name, image: r.image, minutes: r.totalMinutes)]);
 
 AssistantCard _stepCard(Recipe r, int i, Lang lang) => StepCard(index: i, total: r.steps.length, text: stepText(r, i, lang));
 
@@ -266,7 +267,12 @@ AssistantReply suggestionReply(Lang lang, {DateTime? now, Weather? weather, bool
     '$opener${contextLine(t, w, lang)} How about $names? ${picks.first.reason(lang)} ${_pickPrompt(lang)}',
     '$opener${contextLine(t, w, lang)} Ano kaya, $names? ${picks.first.reason(lang)} ${_pickPrompt(lang)}',
   );
-  return AssistantReply(speech);
+  return AssistantReply(
+    speech,
+    card: SuggestionCard(items: [
+      for (final s in picks) (name: s.recipe.name, image: s.recipe.image, minutes: s.recipe.totalMinutes, reason: s.reason(lang)),
+    ]),
+  );
 }
 
 final _suggestWords = RegExp(
@@ -391,7 +397,7 @@ BrainResult _pickDish(String text, Lang lang) {
   return BrainResult(
     AssistantReply(
       say(lang, 'Which dish would you like to cook? ${_pickPrompt(lang)}', ["Ano'ng ulam ang gusto mong lutuin? ${_pickPrompt(lang)}", 'Sige, pili ka lang. ${_pickPrompt(lang)}']),
-      card: _menuCard,
+      card: menuCard,
     ),
   );
 }
@@ -420,7 +426,7 @@ BrainResult? _switchDish(String text, CookingState s, Recipe current, Lang lang)
   }
   if (_menuWords.hasMatch(lower)) {
     return BrainResult(
-      AssistantReply(say(lang, 'Sure! What would you like to cook instead? ${_pickPrompt(lang)}', "Sige! Ano'ng gusto mong lutuin? ${_pickPrompt(lang)}"), card: _menuCard),
+      AssistantReply(say(lang, 'Sure! What would you like to cook instead? ${_pickPrompt(lang)}', "Sige! Ano'ng gusto mong lutuin? ${_pickPrompt(lang)}"), card: menuCard),
       state: const ResetState(CookingState.start(null)),
     );
   }
@@ -461,7 +467,7 @@ BrainResult respond(String text, CookingState s, TimerView timer, Lang lang) {
   final step = stepText(r, s.step, lang);
   final lower = _normalize(text);
   final items = _localIngredients(r, lang);
-  final allItemsCard = IngredientsCard([for (final i in items) (name: i.name, amount: i.amount)]);
+  final allItemsCard = IngredientsCard([for (final i in items) (name: i.name, amount: i.amount, image: i.source.image)]);
   final intent = parseCookingIntent(text);
   BrainResult reply(String speech, [AssistantCard? card]) => BrainResult(AssistantReply(speech, card: card));
 
@@ -550,7 +556,7 @@ BrainResult respond(String text, CookingState s, TimerView timer, Lang lang) {
     case IntentType.ingredientAmount:
       final ing = _findIngredient(items, intent.query);
       if (ing != null) {
-        return reply(say(lang, "You'll need ${ing.phrase}.", 'Kailangan mo ng ${ing.phrase}.'), IngredientsCard([(name: ing.name, amount: ing.amount)]));
+        return reply(say(lang, "You'll need ${ing.phrase}.", 'Kailangan mo ng ${ing.phrase}.'), IngredientsCard([(name: ing.name, amount: ing.amount, image: ing.source.image)]));
       }
       return reply(
         say(lang, "${r.name} doesn't call for ${intent.query}. Here's everything you need.", 'Wala namang ${intent.query} sa ${r.name}. Heto lahat ng kailangan mo.'),

@@ -89,7 +89,7 @@ class _AdminScreenState extends State<AdminScreen> {
     final pad = MediaQuery.paddingOf(context);
     return Scaffold(
       backgroundColor: p.bg,
-      body: GlassBackdrop(
+      body: ScrollBackBar(onBack: () => Navigator.of(context).pop(), child: GlassBackdrop(
         child: ListenableBuilder(
           listenable: RecipeStore.changes,
           builder: (context, _) {
@@ -197,7 +197,7 @@ class _AdminScreenState extends State<AdminScreen> {
             );
           },
         ),
-      ),
+      )),
     );
   }
 }
@@ -724,9 +724,14 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
     final pad = MediaQuery.paddingOf(context);
     final r = widget.recipe;
     final busy = _saving || _drafting || _uploading || _ingredients.any((i) => i.uploading);
+    final topButtons = Row(children: [
+                    HeaderButton(icon: LucideIcons.chevronLeft, onTap: () => Navigator.of(context).pop(), label: 'Back'),
+                    const Spacer(),
+                    if (r != null && !widget.reviewing) HeaderButton(icon: LucideIcons.trash2, onTap: busy ? null : _remove, label: 'Remove recipe'),
+                  ]);
     return Scaffold(
       backgroundColor: p.bg,
-      body: GlassBackdrop(
+      body: ScrollBackBar(buttons: topButtons, child: GlassBackdrop(
         child: Stack(children: [
           ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -734,11 +739,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
             children: [
               PageHeader(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    HeaderButton(icon: LucideIcons.chevronLeft, onTap: () => Navigator.of(context).pop(), label: 'Back'),
-                    const Spacer(),
-                    if (r != null && !widget.reviewing) HeaderButton(icon: LucideIcons.trash2, onTap: busy ? null : _remove, label: 'Remove recipe'),
-                  ]),
+                  topButtons,
                   const SizedBox(height: 14),
                   LargeTitle(widget.reviewing ? 'Review' : (r == null ? 'New recipe' : 'Edit recipe'), caption: widget.reviewing ? 'AI recipe from a cook' : 'Admin'),
                 ]),
@@ -940,7 +941,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
             ]),
           ),
         ]),
-      ),
+      )),
     );
   }
 }

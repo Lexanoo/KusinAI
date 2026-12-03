@@ -17,7 +17,8 @@ class TimerCard extends AssistantCard {
 
 class IngredientsCard extends AssistantCard {
   const IngredientsCard(this.items);
-  final List<({String name, String amount})> items;
+  /// [image] is the ingredient's photo ('' when it has none).
+  final List<({String name, String amount, String image})> items;
 }
 
 class SubstituteCard extends AssistantCard {

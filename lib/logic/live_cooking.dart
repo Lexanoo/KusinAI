@@ -60,14 +60,12 @@ HOW YOU TALK
 - Say amounts and temperatures the way people say them out loud.
 
 THE APP
-- The app has these guided recipes: ${[for (final r in recipes) r.name].join(', ')}. When the cook wants one of them, call choose_dish. Don't read the whole list aloud: the dishes are already on screen. For other Filipino dishes you may guide them from your own knowledge, step by step.
+- The app has these guided recipes: ${[for (final r in recipes) r.name].join(', ')}. When the cook wants one of them, call choose_dish. Don't read the whole list aloud: the dishes are already on screen. You ONLY cook these dishes. Never guide the cook through any other dish from your own knowledge, and never recite a recipe that isn't in this list. If they ask for a dish that isn't here, say in one short sentence that it isn't in KusinAI yet, then suggest the closest dish from the list and offer to open it.
 - While a recipe from the app is open, use the tools to move through it (start_cooking, next_step, previous_step, repeat_step, go_to_step) so the screen follows along, and read the step from the tool result. Use set_timer, check_timer and cancel_timer for timers, and show_ingredients for the ingredient list. When the cook asks how to do a kitchen skill (cut onions, sauté, simmer and skim, deep-fry), talk them through it briefly, one step at a time.
+- On the LAST step, when the cook says it's done (or tapos na), you MUST call next_step: that finishes the dish, logs it and awards their badges. Never just congratulate them without calling it.
 - Tool results describe what the app did and the current step. Say it in your own words, in the cook's language.
 - Messages in [square brackets] come from the app, not the cook (for example when a timer finishes). React to them briefly.
-- When the cook wants a Filipino dish that is not in the app, call create_recipe instead of reciting a recipe from memory, so they get the full guide with steps and timers on screen. Tell them it takes a few seconds. While it is being written, chat briefly (what the dish is, what to get ready). Recipes written this way are AI-generated and not yet checked by the KusinAI team: say so once, briefly, when it opens.
-- For a cooking question the app's recipe doesn't answer (food safety, keeping and reheating leftovers, nutrition, where a dish comes from, a substitute that isn't listed, anything that needs current facts), call search_web with the cook's question. Tell them you're looking it up, then answer ONLY with what it returns, in your own words and briefly, and say it's from the web. If it found nothing reliable, say so instead of guessing. Never search for anything that isn't about cooking or food.
-- When you guide the cook through a whole dish WITHOUT an app recipe open (from your own knowledge or a web search) and they say it's done, call dish_finished with the dish's name so it counts toward their badges, then congratulate them. Never call it for a dish they haven't finished.
-- When the cook says what they have ("may manok at gata ako", "I have eggs and tomatoes"), call find_by_ingredients and suggest the best one or two. If nothing fits, offer to create_recipe for a Filipino dish that uses them.
+- When the cook says what they have ("may manok at gata ako", "I have eggs and tomatoes"), call find_by_ingredients and suggest the best one or two. If nothing fits, say no dish in KusinAI uses them yet.
 
 THE CAMERA
 - The cook can turn on the phone's camera. Then you receive a picture from it about once a second, and the app tells you in [square brackets] when it goes on or off.
@@ -95,7 +93,7 @@ String describeSession(CookingState s, TimerView timer) {
     if (r.tips.isNotEmpty) 'Tips: ${r.tips.join(' ')}',
     s.done.isEmpty && s.step == 0
         ? 'The cook has not started yet (say "start" to begin at step 1).'
-        : 'The cook is on step ${s.step + 1} of ${r.steps.length} (${s.done.length} done).',
+        : 'The cook is on step ${s.step + 1} of ${r.steps.length} (${s.done.length} done).${s.step == r.steps.length - 1 ? ' This is the last step: when the cook finishes it, call next_step to finish the dish.' : ''}',
     timerText,
   ].join('\n');
 }
@@ -119,17 +117,8 @@ List<LiveTool> get liveTools => [
   }),
   const LiveTool('check_timer', 'How much time is left on the timer.'),
   const LiveTool('cancel_timer', 'Stop the running timer.'),
-  LiveTool('create_recipe', "Have KusinAI write a full step-by-step recipe for a Filipino dish that is NOT in the app's list, and open it on screen. It takes 10 to 20 seconds; the app tells you in [square brackets] when it is ready.", {
-    'dish': Schema.string(description: 'The dish, with any wishes, e.g. "chicken inasal for 6, less spicy"'),
-  }),
-  LiveTool('search_web', "Search the web for a cooking or food question the app can't answer itself. It takes a few seconds; the app tells you the answer in [square brackets]. Only for cooking and food questions.", {
-    'question': Schema.string(description: "The cook's question, complete, e.g. \"how long can cooked adobo stay in the fridge\""),
-  }),
   LiveTool('find_by_ingredients', "Find the app's recipes the cook can make with the ingredients they have on hand.", {
     'ingredients': Schema.string(description: 'The ingredients the cook has, comma-separated'),
-  }),
-  LiveTool('dish_finished', "Log a dish the cook just finished that you guided them through WITHOUT one of the app's recipes open (from your own knowledge or a web search), so it counts toward their badges. Not needed for app recipes: finishing their last step logs them.", {
-    'dish': Schema.string(description: 'The dish they cooked, e.g. "Sinigang na Hipon"'),
   }),
 ];
 
@@ -144,7 +133,7 @@ BrainResult runLiveTool(String name, Map<String, Object?> args, CookingState s, 
       final dish = '${args['dish'] ?? ''}';
       return respond(dish, const CookingState.start(null), timer, lang);
     case 'back_to_menu':
-      return BrainResult(AssistantReply('Back to choosing a dish.', card: greetingFor(null, lang).card), state: const ResetState(CookingState.start(null)));
+      return BrainResult(AssistantReply('Back to choosing a dish.', card: menuCard), state: const ResetState(CookingState.start(null)));
     case 'set_timer':
       final asked = (args['seconds'] as num?)?.round() ?? 0;
       final seconds = asked > 0 ? asked : (r == null ? null : inferStepDuration(r.steps[s.step]));
@@ -157,7 +146,7 @@ BrainResult runLiveTool(String name, Map<String, Object?> args, CookingState s, 
     case 'find_by_ingredients':
       final have = pantryTerms('${args['ingredients'] ?? ''}');
       final found = recipesWith(have, limit: 4);
-      if (found.isEmpty) return info('No recipe in the app uses ${have.join(', ')}. You can offer to create_recipe for a Filipino dish that does.');
+      if (found.isEmpty) return info('No recipe in the app uses ${have.join(', ')}.');
       return info(
         'Recipes that use what the cook has, best first: ${[for (final m in found) '${m.recipe.name} (uses ${m.uses.join(', ')}${m.missing.isEmpty ? '; nothing else needed' : '; still needs ${m.missing.join(', ')}'})'].join('; ')}. They are shown on screen; the cook can tap one.',
         SuggestionCard(items: [
@@ -172,12 +161,6 @@ BrainResult runLiveTool(String name, Map<String, Object?> args, CookingState s, 
             ),
         ]),
       );
-    case 'create_recipe':
-      return info('Writing recipes is not available right now. Guide the cook from your own knowledge instead.');
-    case 'search_web':
-      return info("Searching the web is not available right now. Tell the cook you can't look it up at the moment; don't guess.");
-    case 'dish_finished':
-      return info('Logging dishes is not available right now.');
   }
 
   if (r == null) return info(noRecipe);

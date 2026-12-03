@@ -94,6 +94,19 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             : Glass(width: 44, height: 44, radius: 22, elevation: 1, child: Icon(icon, size: 20, color: _p.text)),
       );
 
+  /// Back, edit, share and save: on the hero, and floating when scrolling up.
+  Widget _topButtons() => Row(children: [
+                    _roundButton(LucideIcons.chevronLeft, widget.onBack, 'Back'),
+                    const Spacer(),
+                    if (Cloud.isAdmin.value) ...[
+                      _roundButton(LucideIcons.pencil, () => openRecipeEditor(context, recipe), 'Edit recipe (admin)'),
+                      const SizedBox(width: 10),
+                    ],
+                    _roundButton(LucideIcons.share2, _share, 'Share'),
+                    const SizedBox(width: 10),
+                    _roundButton(LucideIcons.heart, () => widget.onToggleSave(recipe.id), widget.isSaved ? 'Unsave' : 'Save', filled: widget.isSaved),
+                  ]);
+
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
@@ -102,7 +115,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final plate = (width * 0.62).clamp(200.0, 300.0);
     final heroHeight = plate + pad.top + 120;
 
-    return GlassBackdrop(
+    return ScrollBackBar(buttons: _topButtons(), child: GlassBackdrop(
       child: Stack(children: [
         SingleChildScrollView(
           padding: EdgeInsets.only(bottom: 120 + pad.bottom),
@@ -149,17 +162,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   top: pad.top + 10,
                   left: 20,
                   right: 20,
-                  child: Row(children: [
-                    _roundButton(LucideIcons.chevronLeft, widget.onBack, 'Back'),
-                    const Spacer(),
-                    if (Cloud.isAdmin.value) ...[
-                      _roundButton(LucideIcons.pencil, () => openRecipeEditor(context, recipe), 'Edit recipe (admin)'),
-                      const SizedBox(width: 10),
-                    ],
-                    _roundButton(LucideIcons.share2, _share, 'Share'),
-                    const SizedBox(width: 10),
-                    _roundButton(LucideIcons.heart, () => widget.onToggleSave(recipe.id), widget.isSaved ? 'Unsave' : 'Save', filled: widget.isSaved),
-                  ]),
+                  child: _topButtons(),
                 ),
               ]),
             ),
@@ -373,7 +376,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           ),
         ),
       ]),
-    );
+    ));
   }
 
   Widget _section(String title, String? trailing) => Padding(

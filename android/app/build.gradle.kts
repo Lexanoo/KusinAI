@@ -76,3 +76,20 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// Every APK build also leaves a copy named after the app: build/app/outputs/flutter-apk/KusinAI.apk
+// (KusinAI-debug.apk for debug builds). Flutter's own app-*.apk stays, since its tooling looks for it.
+listOf("Release", "Debug").forEach { variant ->
+    tasks.matching { it.name == "assemble$variant" }.configureEach {
+        doLast {
+            val type = variant.lowercase()
+            val apk = layout.buildDirectory.file("outputs/apk/$type/app-$type.apk").get().asFile
+            if (apk.exists()) {
+                val name = if (type == "release") "KusinAI.apk" else "KusinAI-debug.apk"
+                val out = layout.buildDirectory.file("outputs/flutter-apk/$name").get().asFile
+                apk.copyTo(out, overwrite = true)
+                println("KusinAI APK: ${out.absolutePath}")
+            }
+        }
+    }
+}

@@ -142,7 +142,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final inApp = CookingProgress.dishesInApp;
     final p = context.palette;
 
-    return GlassBackdrop(
+    return ScrollBackBar(onBack: widget.onBack, child: GlassBackdrop(
       child: SingleChildScrollView(
         padding: EdgeInsets.only(bottom: bottomNavHeight + 40 + pad.bottom),
         child: Column(
@@ -400,7 +400,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 
 

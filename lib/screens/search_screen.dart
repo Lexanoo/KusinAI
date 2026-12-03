@@ -6,7 +6,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/models.dart';
 import '../data/recipe_data.dart';
-import '../logic/ai_recipes.dart';
 import '../logic/pantry.dart';
 import '../theme.dart';
 import '../widgets/bottom_nav.dart';
@@ -31,9 +30,6 @@ class _SearchScreenState extends State<SearchScreen> {
   String _query = '';
 
   /// Gemini is writing a recipe for the search.
-  bool _writing = false;
-  String? _aiError;
-  String? _aiSuggestion;
 
   // The search is kept when they open a recipe and come back (the screen is rebuilt then)
   static const _queryId = 'search-query';
@@ -73,34 +69,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   void _set(String q) => setState(() {
         _query = q;
-        _aiError = null;
-        _aiSuggestion = null;
       });
-
-  /// The dish isn't in the app: KusinAI writes it with AI and opens it (it's kept once they save or cook it).
-  Future<void> _writeWithAi() async {
-    final dish = _query.trim();
-    if (dish.isEmpty || _writing) return;
-    _focus.unfocus();
-    setState(() {
-      _writing = true;
-      _aiError = null;
-      _aiSuggestion = null;
-    });
-    try {
-      final recipe = await generateRecipe(dish);
-      if (mounted) widget.onRecipeSelect(recipe);
-    } on AiRecipeError catch (e) {
-      if (mounted) {
-        setState(() {
-          _aiError = e.message;
-          _aiSuggestion = e.suggestion;
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _writing = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +132,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           ),
           if (results.isEmpty && q.length >= 3 && pantry == null)
-            SliverToBoxAdapter(child: _aiCreate(context))
+            SliverToBoxAdapter(child: _noResults(context))
           else if (results.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
@@ -258,77 +227,20 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
       );
 
-  /// Shown when the search finds nothing: offer to have KusinAI write the recipe.
-  Widget _aiCreate(BuildContext context) {
+  /// Shown when the search finds nothing.
+  Widget _noResults(BuildContext context) {
     final p = context.palette;
-    final ready = aiRecipesAvailable;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
       child: FadeIn(
         offset: const Offset(0, 14),
-        child: Glass(
-          radius: 26,
-          blur: 0,
-          elevation: 2,
-          padding: const EdgeInsets.all(18),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              Box(width: 44, height: 44, radius: 22, gradient: brandGradient, alignment: Alignment.center, child: const Icon(LucideIcons.sparkles, size: 20, color: Colors.white)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Not in the app yet', style: ts(16, weight: FontWeight.w700)),
-                  Text('KusinAI can write it for you', style: ts(12.5, color: p.textSubtle)),
-                ]),
-              ),
-            ]),
-            const SizedBox(height: 12),
-            Text(
-              "“${_query.trim()}” isn't one of KusinAI's recipes yet. She can write it with AI: ingredients, step-by-step directions and timers.",
-              style: ts(13.5, color: p.textMuted, height: 1.5),
-            ),
-            const SizedBox(height: 14),
-            Tap(
-              scale: 0.97,
-              label: 'Write it with AI',
-              onTap: ready && !_writing ? _writeWithAi : null,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: ready ? 1 : 0.5,
-                child: Box(
-                  radius: 16,
-                  gradient: brandGradient,
-                  shadows: shadow(2, Brand.accent),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    if (_writing)
-                      const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    else
-                      const Icon(LucideIcons.wandSparkles, size: 17, color: Colors.white),
-                    const SizedBox(width: 8),
-                    Text(_writing ? 'Writing your recipe…' : 'Write it with AI', style: ts(14.5, weight: FontWeight.w600, color: Colors.white)),
-                  ]),
-                ),
-              ),
-            ),
-            if (!ready) ...[const SizedBox(height: 8), Text('Sign in to have KusinAI write new recipes.', textAlign: TextAlign.center, style: ts(12.5, color: p.textSubtle))],
-            if (_aiError != null) ...[const SizedBox(height: 10), Text(_aiError!, textAlign: TextAlign.center, style: ts(13, color: p.danger, height: 1.4))],
-            if (_aiSuggestion != null) ...[
-              const SizedBox(height: 8),
-              Center(
-                child: Tap(
-                  label: 'Search $_aiSuggestion',
-                  onTap: () {
-                    final s = _aiSuggestion!;
-                    _search.text = s;
-                    _set(s);
-                  },
-                  child: Text('Try $_aiSuggestion', style: ts(13.5, weight: FontWeight.w600, color: p.primaryText)),
-                ),
-              ),
-            ],
-          ]),
-        ),
+        child: Column(children: [
+          Icon(LucideIcons.searchX, size: 36, color: p.textFaint),
+          const SizedBox(height: 10),
+          Text('No recipes found', style: ts(16, weight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text("“${_query.trim()}” isn't one of KusinAI's recipes. Try another dish or ingredient.", textAlign: TextAlign.center, style: ts(13.5, color: p.textMuted, height: 1.5)),
+        ]),
       ),
     );
   }
