@@ -1,4 +1,4 @@
-// The profile photo: a photo the cook picks replaces their Google account photo.
+// The profile photo: only a photo the cook picks is shown, never their Google account photo.
 
 import 'dart:io';
 
@@ -21,7 +21,7 @@ class _GoogleAuth implements AuthService {
 }
 
 void main() {
-  testWidgets('a picked photo replaces the Google photo, and removing it brings Google back', (tester) async {
+  testWidgets('the Google photo is never shown; a picked photo is, and removing it goes back to the initial', (tester) async {
     final dir = Directory.systemTemp.createTempSync('kusinai_photo');
     addTearDown(() => dir.deleteSync(recursive: true));
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'), (call) async => dir.path);
@@ -33,7 +33,7 @@ void main() {
 
     ImageProvider shown() => (tester.widget(find.byType(Image)) as Image).image;
     await tester.pumpWidget(MaterialApp(theme: buildTheme(Palette.light), home: const Scaffold(body: UserAvatar(size: 80))));
-    expect(shown(), isA<NetworkImage>()); // the Google photo
+    expect(find.byType(Image), findsNothing); // the initial, not the Google photo
 
     final png = File('assets/icon/app_icon.png').readAsBytesSync();
     final edits = ProfilePhoto.edits;
@@ -49,6 +49,6 @@ void main() {
 
     ProfilePhoto.remove();
     await tester.pump();
-    expect(shown(), isA<NetworkImage>());
+    expect(find.byType(Image), findsNothing);
   });
 }
