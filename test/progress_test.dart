@@ -9,6 +9,7 @@ import 'package:kusinai/theme.dart';
 import 'package:kusinai/logic/assistant_types.dart';
 import 'package:kusinai/widgets/assistant_cards.dart';
 import 'package:kusinai/logic/lang.dart';
+import 'package:kusinai/data/recipe_data.dart';
 import 'package:kusinai/logic/progress.dart';
 import 'package:kusinai/screens/profile_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,17 +65,45 @@ void main() {
     expect(earned, {'First Cook', '5-Star Chef', 'Spice Expert', 'Sabaw Lover'});
   });
 
-  test('the levels grow with the number of dishes in the app', () {
-    expect(cookLevels(55).map((l) => (l.name, l.from)), [('Beginner', 0), ('Intermediate', 6), ('Advanced', 19), ('Master', 39)]);
-    expect(cookLevels(100).map((l) => l.from), [0, 10, 35, 70], reason: 'more dishes, higher targets');
-    expect(cookLevels(3).map((l) => l.from), [0, 1, 2, 3], reason: 'always climbable, even with few dishes');
-    // With the app's own dishes: 4 different dishes is Beginner, part of the way to Intermediate
+  test('the levels ask for more dishes, and harder ones, as they go up', () {
+    // 51 dishes: 27 Intermediate or harder, 8 of them Advanced
+    expect(cookLevels(51, 27, 8).map((l) => (l.name, l.dishes, l.harder, l.advanced)), [
+      ('Beginner', 0, 0, 0),
+      ('Home Cook', 8, 0, 0),
+      ('Intermediate', 15, 5, 0),
+      ('Advanced', 26, 12, 2),
+      ('Expert', 38, 19, 5),
+      ('Master Chef', 46, 24, 8),
+    ]);
+    // With very few dishes every level left is still climbable
+    final few = cookLevels(3, 1, 0);
+    expect(few.map((l) => l.name), ['Beginner', 'Home Cook', 'Intermediate', 'Advanced']);
+    expect(few.every((l) => l.dishes <= 3 && l.harder <= 1 && l.advanced == 0), isTrue);
+  });
+
+  test('easy dishes alone stop short of Intermediate', () {
+    final easy = [for (final r in recipes) if (r.difficulty == 'Beginner') r.id];
+    final intermediate = cookLevels().firstWhere((l) => l.name == 'Intermediate');
+    for (final id in easy.take(intermediate.dishes)) {
+      CookingProgress.recordCooked(id);
+    }
+    expect(CookingProgress.tally.dishes, intermediate.dishes);
+    expect(CookingProgress.level.name, 'Home Cook', reason: 'enough dishes, but none of them harder');
+    expect(CookingProgress.nextGoals.map((g) => (g.label, g.have >= g.need)), [('Different dishes', true), ('Intermediate or harder', false)]);
+    expect(CookingProgress.levelProgress, inInclusiveRange(0.5, 0.99));
+    // Cooking the harder dishes it asks for gets there
+    for (final r in recipes.where((r) => r.difficulty == 'Intermediate').take(intermediate.harder)) {
+      CookingProgress.recordCooked(r.id);
+    }
+    expect(CookingProgress.level.name, 'Intermediate');
+  });
+
+  test('4 dishes is not Intermediate any more', () {
     for (final id in ['1', '2', '4', '6']) {
       CookingProgress.recordCooked(id);
     }
-    final first = cookLevels()[1].from;
-    expect(CookingProgress.level.name, 4 >= first ? 'Intermediate' : 'Beginner');
-    expect(CookingProgress.nextLevel, isNotNull);
+    expect(CookingProgress.level.name, 'Beginner');
+    expect(CookingProgress.nextLevel?.name, 'Home Cook');
     expect(CookingProgress.levelProgress, greaterThan(0));
   });
 

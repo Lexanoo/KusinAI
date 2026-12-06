@@ -216,7 +216,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       const SizedBox(height: 6),
                       Text(
-                        streak > 0 ? '${level.name} cook · $streak-day streak' : '${level.name} cook',
+                        streak > 0 ? '${level.title} · $streak-day streak' : level.title,
                         style: ts(12, weight: FontWeight.w500, color: p.textMuted),
                       ),
                     ]),
@@ -331,10 +331,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       next == null
                           ? "You've cooked $distinct of the $inApp dishes in the app. Ang galing mo! 🎉"
-                          : "You've cooked $distinct of the $inApp dishes in the app. Cook ${next.from - distinct} more different "
-                              "${next.from - distinct == 1 ? 'dish' : 'dishes'} to reach ${next.name}!",
+                          : "You've cooked $distinct of the $inApp dishes in the app. To reach ${next.name}:",
                       style: ts(12, color: p.textSubtle),
                     ),
+                    // What the next level asks for, ticked off as the cook gets there
+                    for (final g in CookingProgress.nextGoals)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(children: [
+                          Icon(g.have >= g.need ? LucideIcons.circleCheck : LucideIcons.circle, size: 16, color: g.have >= g.need ? p.success : p.textFaint),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(g.label, style: ts(13, color: g.have >= g.need ? p.textSubtle : p.textMuted))),
+                          Text('${g.have.clamp(0, g.need)} / ${g.need}', style: ts(13, weight: FontWeight.w600, color: g.have >= g.need ? p.textSubtle : p.text)),
+                        ]),
+                      ),
                   ]),
                 ),
                 const SizedBox(height: 20),

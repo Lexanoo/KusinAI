@@ -57,6 +57,8 @@ android {
             // Without key.properties (e.g. a fresh checkout) release builds fall back to the debug key,
             // which can't update the published app.
             signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // Keeps code that plugins call through JNI (see the file): without it the phone's storage breaks
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }

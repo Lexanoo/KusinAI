@@ -80,7 +80,7 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Screen _screen = Screen.splash;
   Recipe? _selectedRecipe;
   Recipe? _cookingRecipe;
@@ -118,12 +118,20 @@ class _AppShellState extends State<AppShell> {
     // The account's data from other phones: saved recipes here; other screens read Prefs as they build
     Cloud.changes.addListener(_loadSaved);
     RecipeStore.changes.addListener(_onRecipes);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Back in the app: a cloud sync that failed earlier (offline at launch) gets another go.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _screen != Screen.splash && _screen != Screen.login) Cloud.syncIfNeeded();
   }
 
   @override
   void dispose() {
     Cloud.changes.removeListener(_loadSaved);
     RecipeStore.changes.removeListener(_onRecipes);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 

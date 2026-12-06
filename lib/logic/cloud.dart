@@ -7,6 +7,7 @@
 // On in every build (the project's URL and key are the defaults below), so a plain
 // `flutter build apk` syncs.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
@@ -48,10 +49,39 @@ abstract final class Cloud {
 
   /// Brings the signed-in cook's data down and merges it with this phone's (call after sign-in and at
   /// launch). Remote settings and photo win; saved recipes and dishes cooked are combined. Never throws.
-  static Future<void> sync() async {
+  static Future<void> sync() {
+    final uid = auth.user?.id;
+    final running = _syncing;
+    // Already syncing this account (login + resume): wait for it instead of racing it
+    if (running != null && _syncingUid == uid) return running;
+    late final Future<void> next;
+    next = (running ?? Future<void>.value()).then((_) {
+      _syncingUid = uid;
+      return _sync();
+    }).whenComplete(() {
+      if (identical(_syncing, next)) _syncing = _syncingUid = null;
+    });
+    _syncingUid = uid;
+    return _syncing = next;
+  }
+
+  static Future<void>? _syncing;
+  static String? _syncingUid;
+
+  /// Tries the sync again later after it failed (offline at launch, a slow network...), so changes
+  /// still reach the account during this session.
+  static Timer? _retry;
+
+  /// Call when the app comes back to the foreground: finishes a sync that failed earlier.
+  static void syncIfNeeded() {
+    if (_uid == null && auth.user != null && !needsEmailVerification(auth.user)) sync();
+  }
+
+  static Future<void> _sync() async {
     final db = _db;
     final user = auth.user;
     _uid = null;
+    _retry?.cancel();
     if (!configured) {
       // The #1 reason "nothing reaches Supabase": the app was started without the keys
       debugPrint('Cloud sync is OFF: SUPABASE_URL / SUPABASE_ANON_KEY were not passed in. '
@@ -60,10 +90,15 @@ abstract final class Cloud {
     }
     if (db == null || user == null) return;
     final uid = user.id;
+    // A different account than the queued changes were made for: they're not this cook's
+    _queue.removeWhere((q) => q.uid != uid);
     // The cook's photo changes so far; one made while this sync runs must not be overwritten
     final photoEdits = ProfilePhoto.edits;
     try {
       await db.from('profiles').upsert({'user_id': uid, 'email': user.email, 'display_name': user.name});
+      // Changes made before this sync (saved, unsaved, dishes finished) go up first, so the
+      // account's lists read below already include them
+      await _flush(db, uid);
       final (profile, settings, saved, cooked, session) = await (
         db.from('profiles').select('photo_path').eq('user_id', uid).maybeSingle(),
         db.from('user_settings').select().eq('user_id', uid).maybeSingle(),
@@ -88,7 +123,15 @@ abstract final class Cloud {
       final remote = [for (final r in saved) r['recipe_id'] as String];
       final upload = local.where((id) => !remote.contains(id)).toList();
       if (upload.isNotEmpty) await db.from('saved_recipes').upsert([for (final id in upload) {'user_id': uid, 'recipe_id': id}]);
-      Prefs.setSavedRecipes(user.email, [...remote, ...upload]);
+      if (auth.user?.id != uid) return;
+      // Re-read: a recipe saved or unsaved while this ran must not be undone. Only the account's
+      // recipes this phone didn't know about are added.
+      final localNow = Prefs.savedRecipes(user.email);
+      Prefs.setSavedRecipes(user.email, [
+        ...localNow,
+        for (final id in remote)
+          if (!local.contains(id) && !localNow.contains(id)) id,
+      ]);
 
       // Dishes cooked: the same log on every phone
       String entry(String id, DateTime at) => '$id|${at.millisecondsSinceEpoch}';
@@ -102,7 +145,9 @@ abstract final class Cloud {
           ignoreDuplicates: true,
         );
       }
-      CookingProgress.replaceAll({...remoteCooked, for (final e in localCooked) entry(e.recipeId, e.at)}.toList());
+      if (auth.user?.id != uid) return;
+      // Re-read too: a dish finished while this ran keeps its badge
+      CookingProgress.replaceAll({...remoteCooked, for (final e in CookingProgress.entries) entry(e.recipeId, e.at)}.toList());
 
       // The dish in progress: carry on with this phone's, or pick up the one from another phone
       final here = CookingSession.instance.snapshot();
@@ -124,10 +169,17 @@ abstract final class Cloud {
 
       if (auth.user?.id != uid) return;
       _uid = uid;
+      // Changes made while this ran
+      await _flush(db, uid);
       await loadRecipes();
       changes.value++;
     } catch (e) {
-      debugPrint('Cloud sync failed: $e');
+      debugPrint('Cloud sync failed (retrying in 30s): $e');
+      // Screens show what's on the phone, which may have been merged in part
+      changes.value++;
+      _retry = Timer(const Duration(seconds: 30), () {
+        if (auth.user?.id == uid) syncIfNeeded();
+      });
     }
   }
 
@@ -181,9 +233,9 @@ abstract final class Cloud {
   static Map<String, Object?> _myRow(Recipe r) => {'id': r.id, 'status': r.review.name, 'data': r.toJson()};
 
   /// Keeps (or updates) the cook's AI recipe in their account.
-  static void saveMyRecipe(Recipe r) => _send((db, uid) => db.from('recipes').upsert(_myRow(r)));
+  static void saveMyRecipe(Recipe r) => _sendOrQueue((db, uid) => db.from('recipes').upsert(_myRow(r)));
 
-  static void deleteMyRecipe(String id) => _send((db, uid) => db.from('recipes').delete().eq('id', id).eq('owner_id', uid));
+  static void deleteMyRecipe(String id) => _sendOrQueue((db, uid) => db.from('recipes').delete().eq('id', id).eq('owner_id', uid));
 
   static SupabaseClient _adminDb() {
     final db = _db;
@@ -248,11 +300,11 @@ abstract final class Cloud {
 
   // Changes sent up as they happen (quietly skipped offline, or before the account has synced) ----
 
-  static void setSaved(String recipeId, bool saved) => _send((db, uid) => saved
+  static void setSaved(String recipeId, bool saved) => _sendOrQueue((db, uid) => saved
       ? db.from('saved_recipes').upsert({'user_id': uid, 'recipe_id': recipeId})
       : db.from('saved_recipes').delete().eq('user_id', uid).eq('recipe_id', recipeId));
 
-  static void addCooked(String recipeId, DateTime at) => _send((db, uid) => db.from('cooked_dishes').upsert(
+  static void addCooked(String recipeId, DateTime at) => _sendOrQueue((db, uid) => db.from('cooked_dishes').upsert(
         {'user_id': uid, 'recipe_id': recipeId, 'cooked_at': at.toUtc().toIso8601String()},
         onConflict: 'user_id,recipe_id,cooked_at',
         ignoreDuplicates: true,
@@ -336,6 +388,40 @@ abstract final class Cloud {
     final uid = _uid;
     if (db == null || uid == null || auth.user?.id != uid) return;
     change(db, uid).catchError((Object e) => debugPrint('Cloud update failed: $e'));
+  }
+
+  /// A change made before the account has synced (the app just opened, offline, or a sync that
+  /// failed) and the account it belongs to.
+  static final _queue = <({String uid, Future<void> Function(SupabaseClient db, String uid) change})>[];
+
+  /// Like [_send], but a change made before the account has synced waits and goes up once it has,
+  /// instead of being dropped. For changes the cook made themselves (saving a recipe, finishing a
+  /// dish), which must never be lost; a failed one is tried again on the next sync.
+  static void _sendOrQueue(Future<void> Function(SupabaseClient db, String uid) change) {
+    final db = _db;
+    final user = auth.user;
+    if (db == null || user == null) return;
+    if (_uid == user.id) {
+      change(db, user.id).catchError((Object e) {
+        debugPrint('Cloud update failed (will retry): $e');
+        _queue.add((uid: user.id, change: change));
+        _uid = null; // so the next resume or retry syncs and sends it
+        _retry?.cancel();
+        _retry = Timer(const Duration(seconds: 30), syncIfNeeded);
+      });
+    } else {
+      _queue.add((uid: user.id, change: change));
+    }
+  }
+
+  /// Sends the queued changes for [uid], in order. One that fails stays queued (and the rest after
+  /// it), and the error goes to the sync.
+  static Future<void> _flush(SupabaseClient db, String uid) async {
+    while (_queue.isNotEmpty) {
+      final next = _queue.first;
+      if (next.uid == uid) await next.change(db, uid);
+      _queue.remove(next);
+    }
   }
 
   /// A new name for every photo (never overwritten in place), so other phones and the storage
