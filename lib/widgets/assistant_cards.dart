@@ -166,6 +166,13 @@ class ReplyCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(border: i > 0 ? Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))) : null),
                 child: Row(children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: c.items[i].image.isNotEmpty
+                        ? RecipeImage(c.items[i].image, width: 44, height: 44, dark: true)
+                        : Container(width: 44, height: 44, color: Colors.white.withValues(alpha: 0.08), child: Icon(LucideIcons.carrot, size: 18, color: white50)),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(child: Text(c.items[i].name, style: ts(14, color: Colors.white))),
                   Text(c.items[i].amount, style: ts(13, weight: FontWeight.w700, color: KColors.amber)),
                 ]),

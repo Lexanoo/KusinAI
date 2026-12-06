@@ -61,12 +61,12 @@ void main() {
     expect(contextLine(_at(19), const Weather(tempC: 22.4, code: 3, isDay: false, city: 'Baguio'), Lang.en), "It's 7:00 PM, 22°C and cloudy in Baguio.");
   });
 
-  test('her greeting and "what should I cook?" suggest dishes out loud, with no card', () {
+  test('her greeting and "what should I cook?" show the suggested dishes on screen', () {
     KitchenContext.latest = null;
-    expect(greetingFor(null, Lang.en).card, isNull);
+    expect(greetingFor(null, Lang.en).card, isA<SuggestionCard>());
     for (final (ask, lang) in [('What should I cook?', Lang.en), ("Ano'ng masarap lutuin ngayon?", Lang.fil)]) {
       final reply = respond(ask, const CookingState.start(null), const TimerView(), lang).reply;
-      expect(reply.card, isNull, reason: ask);
+      expect(reply.card, isA<SuggestionCard>(), reason: ask);
     }
   });
 }

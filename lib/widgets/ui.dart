@@ -1,6 +1,7 @@
 // Small building blocks that stand in for the design's CSS effects and motion.
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme.dart';
 import 'glass.dart';
@@ -227,6 +228,77 @@ class PageHeader extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 12, 20, bottom),
         child: child,
       );
+}
+
+/// Wraps a scrolling page so its top buttons (back, and any others like
+/// share or save) float back in as soon as the user scrolls up a little,
+/// once the page's own buttons are out of view. Scrolling down (or back to
+/// the top) tucks them away again. No background, just the buttons.
+class ScrollBackBar extends StatefulWidget {
+  const ScrollBackBar({super.key, required this.child, this.onBack, this.buttons, this.showAfter = 80})
+      : assert(onBack != null || buttons != null);
+
+  /// Shows a lone back button when [buttons] isn't given.
+  final VoidCallback? onBack;
+
+  /// The page's own row of top buttons, to float when scrolling up.
+  final Widget? buttons;
+  final Widget child;
+
+  /// How far the page has to be scrolled before the buttons may appear.
+  final double showAfter;
+
+  @override
+  State<ScrollBackBar> createState() => _ScrollBackBarState();
+}
+
+class _ScrollBackBarState extends State<ScrollBackBar> {
+  bool _visible = false;
+
+  bool _onScroll(ScrollUpdateNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    final delta = n.scrollDelta ?? 0;
+    var show = _visible;
+    if (n.metrics.pixels < widget.showAfter) {
+      show = false;
+    } else if (delta < -2) {
+      show = true;
+    } else if (delta > 2) {
+      show = false;
+    }
+    if (show != _visible) setState(() => _visible = show);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return Stack(children: [
+      NotificationListener<ScrollUpdateNotification>(onNotification: _onScroll, child: widget.child),
+      Positioned(
+        top: top + 10,
+        left: 20,
+        right: 20,
+        child: IgnorePointer(
+          ignoring: !_visible,
+          child: AnimatedSlide(
+            offset: _visible ? Offset.zero : const Offset(0, -0.6),
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            child: AnimatedOpacity(
+              opacity: _visible ? 1 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: widget.buttons ??
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: HeaderButton(icon: LucideIcons.chevronLeft, onTap: widget.onBack, label: 'Back'),
+                  ),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
 }
 
 /// A round glass icon button for page headers (back, settings, notifications).

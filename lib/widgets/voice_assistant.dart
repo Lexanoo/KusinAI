@@ -306,7 +306,8 @@ class _VoiceAssistantState extends State<VoiceAssistant> with SingleTickerProvid
       vocabulary: setup.vocabulary,
       onTool: (name, args) {
         final out = setup.onTool(name, args);
-        if (out.card != null) _set(() => _reply = AssistantReply(_reply?.speech ?? '', card: out.card));
+        // Back to the menu clears the old dish's card, even when there's no new card to show
+        if (out.card != null || name == 'back_to_menu') _set(() => _reply = AssistantReply(_reply?.speech ?? '', card: out.card));
         return out.result;
       },
     );

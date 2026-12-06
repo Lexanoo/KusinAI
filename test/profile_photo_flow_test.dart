@@ -1,5 +1,5 @@
 // The whole "change profile photo" flow on Profile for a Google account: avatar -> Choose from gallery
-// -> Move and scale -> Save. The avatar must switch from the Google photo to the new one.
+// -> Move and scale -> Save. The Google photo is never shown: the avatar goes from the initial to the new photo.
 // ignore_for_file: depend_on_referenced_packages
 
 import 'dart:io';
@@ -44,7 +44,7 @@ Future<void> _font() async {
 
 void main() {
   setUpAll(_font);
-  testWidgets('changing the photo on Profile replaces the Google photo', (tester) async {
+  testWidgets('changing the photo on Profile shows the new photo, never the Google one', (tester) async {
     tester.view.physicalSize = const Size(390 * 3, 1400 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -63,7 +63,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: buildTheme(Palette.light), home: Scaffold(body: ProfileScreen(onBack: () {}, onLogout: () {}, savedCount: 0))));
     await tester.pump(const Duration(seconds: 1));
     String avatar() => [for (final e in find.descendant(of: find.byType(UserAvatar).first, matching: find.byType(Image)).evaluate()) (e.widget as Image).image.runtimeType.toString()].join(',');
-    expect(avatar(), 'NetworkImage'); // the Google photo
+    expect(avatar(), ''); // just the initial, not the Google photo
 
     await tester.tap(find.byType(UserAvatar).first);
     for (var i = 0; i < 12; i++) {
@@ -83,7 +83,7 @@ void main() {
     expect(find.text('Move and scale'), findsNothing);
     expect(find.text('Profile photo updated'), findsOneWidget);
     expect(ProfilePhoto.current, isNotNull);
-    expect(avatar(), 'FileImage'); // the new photo, not the Google one (NetworkImage)
+    expect(avatar(), 'FileImage'); // the new photo
     dir.deleteSync(recursive: true);
   });
 }

@@ -6,10 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/models.dart';
 import '../data/recipe_data.dart';
-import '../data/recipe_store.dart';
-import '../logic/ai_recipes.dart';
 import '../logic/assistant_types.dart';
-import '../logic/cloud.dart';
 import '../logic/cooking_brain.dart';
 import '../logic/cooking_session.dart';
 import '../logic/lang.dart';
@@ -19,7 +16,6 @@ import '../logic/notify.dart';
 import '../logic/progress.dart';
 import '../logic/suggestions.dart';
 import '../logic/voice.dart';
-import '../logic/web_answer.dart';
 import '../theme.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/skeleton.dart';
@@ -145,14 +141,17 @@ class _AICookingScreenState extends State<AICookingScreen> {
       }
       if (change is PatchState) _cooking = change.applyTo(_cooking);
     });
-    if (change != null) _session.update(_cooking);
     final recipe = _cooking.recipe;
+    // A finished dish stays finished: nothing after it brings back "Continue cooking"
+    if (change != null && (recipe == null || _loggedDone != recipe.id)) _session.update(_cooking);
     var reply = result.reply;
     if (reply.card is DoneCard && recipe != null && _loggedDone != recipe.id) {
       _loggedDone = recipe.id;
       // Built-in and admin recipes are known by id; a recipe Gemini wrote keeps its name with the log
       final badges = CookingProgress.finishDish(recipe.id, name: recipe.source == RecipeSource.ai ? recipe.name : null);
       reply = AssistantReply(reply.speech, card: DoneCard(recipe.name, badges: badges));
+      _session.end(); // done: no "Continue cooking" card, even if they leave right away
+      _finishAndExit();
     }
     if (result.cancelTimer) {
       _session.cancelTimer();
@@ -168,12 +167,6 @@ class _AICookingScreenState extends State<AICookingScreen> {
     tools: liveTools,
     vocabulary: liveVocabulary(),
     onTool: (name, args) {
-      if (name == 'create_recipe') return (result: _createRecipe('${args['dish'] ?? ''}'), card: null);
-      if (name == 'dish_finished') return _guidedDishFinished('${args['dish'] ?? ''}'.trim());
-      if (name == 'search_web') {
-        final question = '${args['question'] ?? ''}'.trim();
-        return (result: _searchWeb(question), card: question.isEmpty ? null : WebSourcesCard(question: question, searching: true));
-      }
       final result = runLiveTool(name, args, _cooking, _timer, _lang);
       final reply = _apply(result);
       return (result: liveToolResponse(result, _cooking, _timer, _lang), card: reply.card);
@@ -185,109 +178,16 @@ class _AICookingScreenState extends State<AICookingScreen> {
   /// Cards that arrive later (a recipe Gemini asked for, once it's written).
   final _liveCards = StreamController<AssistantCard>.broadcast();
 
-  /// Dishes Gemini guided without an app recipe, already logged in this session.
-  final _loggedGuided = <String>{};
-
-  /// Gemini guided the cook through a dish with no app recipe open (from its own knowledge or the
-  /// web): it counts toward their badges like any other finished dish.
-  ({Map<String, Object?> result, AssistantCard? card}) _guidedDishFinished(String dish) {
-    if (dish.isEmpty) return (result: {'result': 'Say which dish the cook finished.'}, card: null);
-    if (_cooking.recipe != null) {
-      return (result: {'result': 'An app recipe is open: finishing its last step (next_step) logs it. Do not use dish_finished for it.'}, card: null);
-    }
-    final id = CookingProgress.guidedId(dish);
-    if (!_loggedGuided.add(id)) return (result: {'result': '$dish is already logged. Just congratulate the cook.'}, card: null);
-    final badges = CookingProgress.finishDish(id, name: dish);
-    return (
-      result: {
-        'result': '$dish is logged as cooked.${badges.isEmpty ? '' : ' New badges: ${[for (final b in badges) b.label].join(', ')}.'} Congratulate the cook briefly${badges.isEmpty ? '' : ' and mention the new badges'}.',
-      },
-      card: DoneCard(dish, badges: badges),
-    );
-  }
-
-  /// A recipe is being written for the cook.
-  bool _writing = false;
-
-  /// Gemini asked for a recipe the app doesn't have: it's written in the background (Gemini keeps
-  /// talking meanwhile), kept as the cook's AI recipe, and opened, then Gemini is told it's ready.
-  Map<String, Object?> _createRecipe(String dish) {
-    if (dish.trim().isEmpty) return {'result': 'Say which dish to write.'};
-    if (!aiRecipesAvailable) return {'result': 'Writing recipes needs the cook to be signed in. Guide them from your own knowledge instead.'};
-    if (_writing) return {'result': 'A recipe is already being written. Wait for the app to say it is ready.'};
-    _writing = true;
-    generateRecipe(dish).then((recipe) {
+  /// A dish is done: let her congratulate the cook and show the badge card, then close cooking
+  /// mode and open the profile's badges.
+  bool _exiting = false;
+  void _finishAndExit() {
+    if (_exiting) return;
+    _exiting = true;
+    Future<void>.delayed(const Duration(seconds: 10), () {
       if (!mounted) return;
-      RecipeStore.keep(recipe);
-      Cloud.saveMyRecipe(recipe);
-      final reply = _apply(BrainResult(greetingFor(recipe, _lang), state: ResetState(CookingState.start(recipe))));
-      if (reply.card case final card?) _liveCards.add(card);
-      _liveNotes.add((
-        gemini: "[The recipe for ${recipe.name} is ready and open on screen. It is AI-generated and not yet checked by the KusinAI team.\n"
-            "${describeSession(_cooking, _timer)}\n"
-            "Tell the cook it's ready in one or two sentences, mention once that KusinAI wrote it, and ask if they want the ingredients first.]",
-        spoken: say(_lang, 'Your recipe for ${recipe.name} is ready.', 'Handa na ang recipe ng ${recipe.name}.'),
-      ));
-    }).catchError((Object e) {
-      if (!mounted) return;
-      final suggestion = e is AiRecipeError ? e.suggestion : null;
-      _liveNotes.add((
-        gemini: '[Writing the recipe for "$dish" did not work: $e. Tell the cook briefly${suggestion != null ? ' and offer $suggestion instead' : ', and offer to guide them from your own knowledge'}.]',
-        spoken: '$e',
-      ));
-    }).whenComplete(() => _writing = false);
-    return {
-      'result': 'Writing the recipe for "$dish" now. It takes 10 to 20 seconds; the app will tell you when it is open on screen.',
-      'session': describeSession(_cooking, _timer),
-    };
-  }
-
-  /// A web search is running.
-  bool _searching = false;
-
-  /// A cooking question the app can't answer itself: searched on the web in the background
-  /// (logic/web_answer.dart), with only cooking questions allowed and the answer taken only from what
-  /// the search found. The result arrives as a note: Gemini Live says it in her own words, or, on the
-  /// phone's own voice, it's read out as is; the card shows the sources.
-  Map<String, Object?> _searchWeb(String question) {
-    if (question.isEmpty) return {'result': 'Ask the cook what to look up.'};
-    if (!aiRecipesAvailable) return {'result': "Searching the web needs the cook to be signed in. Say you can't look it up right now; don't guess."};
-    if (_searching) return {'result': 'A web search is already running. Wait for its answer.'};
-    _searching = true;
-    askTheWeb(question, dish: _cooking.recipe?.name).then((answer) {
-      if (!mounted) return;
-      switch (answer) {
-        case WebFound(:final answer, :final sources):
-          _liveCards.add(WebSourcesCard(question: question, sources: sources));
-          _liveNotes.add((
-            gemini: '[Web search result for "$question" (from ${[for (final s in sources.take(3)) s.title].join(', ')}): $answer\n'
-                "Tell the cook this in your own words, briefly, and say it's from the web. Add nothing that isn't in this result.]",
-            spoken: answer,
-          ));
-        case WebOffTopic():
-          _liveCards.add(WebSourcesCard(question: question));
-          _liveNotes.add((
-            gemini: '[The question "$question" is not about cooking, so it was not searched. Politely say you only help with cooking, in one sentence, and steer back to the dish.]',
-            spoken: say(_lang, "I can only help with cooking questions. Let's get back to the kitchen!", 'Pagluluto lang ang kaya kong sagutin. Balik tayo sa kusina!'),
-          ));
-        case WebNotFound():
-          _liveCards.add(WebSourcesCard(question: question));
-          _liveNotes.add((
-            gemini: '[The web search found no reliable answer for "$question". Tell the cook you could not find a trustworthy answer online. Do not guess.]',
-            spoken: say(_lang, "I couldn't find a reliable answer to that online, so I'd rather not guess.", 'Wala akong nakitang maaasahang sagot online, kaya ayokong manghula.'),
-          ));
-      }
-    }).catchError((Object e) {
-      if (!mounted) return;
-      _liveNotes.add((
-        gemini: "[Searching the web didn't work: $e. Tell the cook briefly you can't look it up right now. Do not guess.]",
-        spoken: say(_lang, "I can't search the web right now. Check your internet and ask me again.", 'Hindi ako makapag-search ngayon. I-check ang internet mo at itanong ulit.'),
-      ));
-    }).whenComplete(() => _searching = false);
-    return {
-      'result': 'Searching the web for "$question" now. It takes a few seconds; the app will tell you the answer in [square brackets]. Meanwhile, say in a few words that you are looking it up. Do not answer from memory.',
-      'session': describeSession(_cooking, _timer),
-    };
+      (widget.onSeeBadges ?? widget.onBack)();
+    });
   }
 
   void _openAssistant([String query = '']) {
@@ -322,13 +222,6 @@ class _AICookingScreenState extends State<AICookingScreen> {
           handsFree: _handsFree,
           onToggleHandsFree: () => setState(() => _handsFree = !_handsFree),
           onQuery: (text) {
-            // A cooking question the app has no answer for: look it up on the web instead of
-            // "Sorry, I didn't get that" (the answer is read out when it arrives)
-            if (needsWebAnswer(text) && aiRecipesAvailable && !_searching) {
-              _lastQuestion = null;
-              _searchWeb(text);
-              return AssistantReply(say(_lang, 'Good question. Let me look that up for you.', 'Magandang tanong. Hahanapin ko lang.'), card: WebSourcesCard(question: text, searching: true));
-            }
             final result = respond(text, _cooking, _timer, _lang);
             // A question that only answered (didn't move a step, pick a dish or touch the timer)
             // can be asked again after a language switch

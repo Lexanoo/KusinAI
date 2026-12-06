@@ -25,35 +25,60 @@ class CookBadge {
   final bool earned;
 }
 
+/// What a level asks for: different dishes cooked, and how many of them were harder recipes.
 class CookLevel {
-  const CookLevel(this.name, this.from, this.to);
+  const CookLevel(this.name, this.title, {this.dishes = 0, this.harder = 0, this.advanced = 0});
   final String name;
 
-  /// Different dishes cooked to reach this level, and to reach the next (null at the top).
-  final int from;
-  final int? to;
+  /// How the profile introduces the cook ("Home cook").
+  final String title;
+
+  /// Different dishes cooked.
+  final int dishes;
+
+  /// Of those, recipes marked Intermediate or Advanced.
+  final int harder;
+
+  /// Of those, recipes marked Advanced.
+  final int advanced;
+
+  bool sameAs(CookLevel o) => o.dishes == dishes && o.harder == harder && o.advanced == advanced;
 
   @override
-  bool operator ==(Object other) => other is CookLevel && other.name == name && other.from == from && other.to == to;
+  bool operator ==(Object other) => other is CookLevel && other.name == name && sameAs(other);
 
   @override
-  int get hashCode => Object.hash(name, from, to);
+  int get hashCode => Object.hash(name, dishes, harder, advanced);
 }
 
-/// The levels, as shares of all the dishes in the app (10%, 35%, 70%): when dishes are added (built-in,
-/// by an admin, or the cook's own AI recipes), the targets and the progress bar follow by themselves.
-/// [dishCount] is for tests.
-List<CookLevel> cookLevels([int? dishCount]) {
+/// What the cook has done so far, as the levels count it.
+typedef CookTally = ({int dishes, int harder, int advanced});
+
+/// One thing the next level asks for, for the profile's checklist.
+typedef LevelGoal = ({String label, int have, int need});
+
+/// Six levels. Climbing needs more different dishes, and from Intermediate on, harder recipes too
+/// (their difficulty: Intermediate or Advanced), so cooking only quick, easy dishes tops out early.
+/// Targets are shares of what's in the app, so they follow when admins add dishes. The arguments are
+/// for tests: dishes in the app, how many are Intermediate or harder, and how many Advanced.
+List<CookLevel> cookLevels([int? dishCount, int? harderCount, int? advancedCount]) {
   final n = dishCount ?? recipes.length;
-  int share(double f, int atLeast) => (n * f).round() < atLeast ? atLeast : (n * f).round();
-  final intermediate = share(0.10, 1);
-  final advanced = share(0.35, intermediate + 1);
-  final master = share(0.70, advanced + 1);
+  final nHard = harderCount ?? recipes.where((r) => r.difficulty == 'Intermediate' || r.difficulty == 'Advanced').length;
+  final nAdv = advancedCount ?? recipes.where((r) => r.difficulty == 'Advanced').length;
+  // A share of [total], at least [atLeast] (when there's that many), never more than there is
+  int share(int total, double f, [int atLeast = 0]) => (total * f).round().clamp(atLeast < total ? atLeast : total, total);
+  final levels = [
+    const CookLevel('Beginner', 'Beginner cook'),
+    CookLevel('Home Cook', 'Home cook', dishes: share(n, 0.15, 1)),
+    CookLevel('Intermediate', 'Intermediate cook', dishes: share(n, 0.30, 2), harder: share(nHard, 0.20, 1)),
+    CookLevel('Advanced', 'Advanced cook', dishes: share(n, 0.50, 3), harder: share(nHard, 0.45, 2), advanced: share(nAdv, 0.25, 1)),
+    CookLevel('Expert', 'Expert cook', dishes: share(n, 0.75, 4), harder: share(nHard, 0.70, 3), advanced: share(nAdv, 0.60, 2)),
+    CookLevel('Master Chef', 'Master chef', dishes: share(n, 0.90, 5), harder: share(nHard, 0.90, 4), advanced: nAdv),
+  ];
+  // With only a few dishes in the app some levels ask the same; keep the first of those
   return [
-    CookLevel('Beginner', 0, intermediate),
-    CookLevel('Intermediate', intermediate, advanced),
-    CookLevel('Advanced', advanced, master),
-    CookLevel('Master', master, null),
+    for (final (i, l) in levels.indexed)
+      if (i == 0 || !l.sameAs(levels[i - 1])) l,
   ];
 }
 
@@ -190,9 +215,23 @@ abstract final class CookingProgress {
   /// How many dishes there are to cook in the app right now.
   static int get dishesInApp => recipes.length;
 
+  /// Different dishes cooked, and how many were Intermediate or harder, and Advanced.
+  static CookTally get tally {
+    final ids = {for (final e in entries) e.recipeId};
+    final difficulty = [for (final id in ids) RecipeStore.byId(id)?.difficulty];
+    return (
+      dishes: ids.length,
+      harder: difficulty.where((d) => d == 'Intermediate' || d == 'Advanced').length,
+      advanced: difficulty.where((d) => d == 'Advanced').length,
+    );
+  }
+
+  static bool _reached(CookLevel l, CookTally t) => t.dishes >= l.dishes && t.harder >= l.harder && t.advanced >= l.advanced;
+
+  /// The highest level whose every goal is met.
   static CookLevel get level {
-    final n = distinctCooked;
-    return cookLevels().lastWhere((l) => n >= l.from);
+    final t = tally;
+    return cookLevels().lastWhere((l) => _reached(l, t));
   }
 
   /// The level after the current one, or null at the top.
@@ -202,10 +241,30 @@ abstract final class CookingProgress {
     return i + 1 < levels.length ? levels[i + 1] : null;
   }
 
-  /// 0–1 progress from the current level to the next.
+  /// What the next level asks for, and how far along each goal is (empty at the top).
+  static List<LevelGoal> get nextGoals {
+    final next = nextLevel;
+    if (next == null) return const [];
+    final t = tally;
+    return [
+      (label: 'Different dishes', have: t.dishes, need: next.dishes),
+      if (next.harder > 0) (label: 'Intermediate or harder', have: t.harder, need: next.harder),
+      if (next.advanced > 0) (label: 'Advanced dishes', have: t.advanced, need: next.advanced),
+    ];
+  }
+
+  /// 0–1 progress from the current level to the next: each goal counts the same.
   static double get levelProgress {
-    final l = level;
-    if (l.to == null) return 1;
-    return ((distinctCooked - l.from) / (l.to! - l.from)).clamp(0.0, 1.0);
+    final from = level;
+    final to = nextLevel;
+    if (to == null) return 1;
+    final t = tally;
+    double part(int have, int start, int need) => need <= start ? 1 : ((have - start) / (need - start)).clamp(0.0, 1.0);
+    final parts = [
+      part(t.dishes, from.dishes, to.dishes),
+      if (to.harder > 0) part(t.harder, from.harder, to.harder),
+      if (to.advanced > 0) part(t.advanced, from.advanced, to.advanced),
+    ];
+    return parts.reduce((a, b) => a + b) / parts.length;
   }
 }

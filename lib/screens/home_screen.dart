@@ -87,7 +87,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final filtered = [for (final r in recipes) if (_category == 'all' || r.category.toLowerCase() == _category) r];
     final name = user?.displayName;
 
-    return GlassBackdrop(
+    return ScrollBackBar(
+      buttons: Align(alignment: Alignment.centerRight, child: _headerButtons(context)),
+      child: GlassBackdrop(
       child: ListenableBuilder(
         listenable: CookingSession.instance,
         builder: (context, _) {
@@ -131,6 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         },
       ),
+    ),
     );
   }
 
@@ -167,9 +170,26 @@ class _HomeScreenState extends State<HomeScreen> {
     return '${days[d.weekday - 1]}, ${months[d.month - 1]} ${d.day}';
   }
 
+  /// Today's tip and the profile photo: in the header, and floating when scrolling up.
+  Widget _headerButtons(BuildContext context) {
+    final p = context.palette;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Stack(clipBehavior: Clip.none, children: [
+        HeaderButton(icon: LucideIcons.lightbulb, onTap: _openTip, label: "Today's cooking tip"),
+        if (_tipUnread)
+          Positioned(
+            top: 1,
+            right: 1,
+            child: Box(width: 11, height: 11, radius: 5.5, color: p.primary, border: Border.all(color: p.bg, width: 2)),
+          ),
+      ]),
+      const SizedBox(width: 10),
+      Tap(scale: 0.9, label: 'Profile', onTap: () => widget.onNavigate('profile'), child: const UserAvatar(size: 42)),
+    ]);
+  }
+
   /// The iOS large-title header: the date, the greeting, today's tip and the profile photo.
   Widget _header(BuildContext context, String? name) {
-    final p = context.palette;
     final top = MediaQuery.paddingOf(context).top;
     final now = DateTime.now();
     final first = name?.split(' ').first;
@@ -185,23 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Stack(clipBehavior: Clip.none, children: [
-              HeaderButton(icon: LucideIcons.lightbulb, onTap: _openTip, label: "Today's cooking tip"),
-              if (_tipUnread)
-                Positioned(
-                  top: 1,
-                  right: 1,
-                  child: Box(width: 11, height: 11, radius: 5.5, color: p.primary, border: Border.all(color: p.bg, width: 2)),
-                ),
-            ]),
-          ),
-          const SizedBox(width: 10),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Tap(scale: 0.9, label: 'Profile', onTap: () => widget.onNavigate('profile'), child: const UserAvatar(size: 42)),
-          ),
+          Padding(padding: const EdgeInsets.only(bottom: 4), child: _headerButtons(context)),
         ],
       ),
     );
@@ -453,7 +457,7 @@ class ContinueCookingCard extends StatelessWidget {
                       Expanded(
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(3),
-                          child: LinearProgressIndicator(value: state.done.length / total, minHeight: 5, backgroundColor: p.textFaint.withValues(alpha: 0.25), color: Brand.accent),
+                          child: LinearProgressIndicator(value: (state.step + 1) / total, minHeight: 5, backgroundColor: p.textFaint.withValues(alpha: 0.25), color: Brand.accent),
                         ),
                       ),
                       const SizedBox(width: 8),

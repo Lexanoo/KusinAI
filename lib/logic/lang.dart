@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cloud.dart';
@@ -16,7 +17,8 @@ class Prefs {
   static Future<void> load() async {
     try {
       _p = await SharedPreferences.getInstance();
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('Phone storage unavailable: $e $st');
       _p = null; // storage unavailable — defaults are used
     }
   }

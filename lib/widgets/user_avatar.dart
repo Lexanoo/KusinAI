@@ -1,4 +1,4 @@
-// The cook's avatar (their uploaded photo, else their Google photo, else their initial), and the
+// The cook's avatar (their uploaded photo, else their initial; the Google photo is never shown), and the
 // sheet for changing it.
 
 import 'package:flutter/foundation.dart';
@@ -33,9 +33,7 @@ class UserAvatar extends StatelessWidget {
         final initial = Center(child: Text(name.trim().isEmpty ? 'K' : name.trim()[0].toUpperCase(), style: ts(size * 0.4, weight: FontWeight.w600, color: p.primaryText)));
         final Widget image = file != null
             ? Image.file(file, fit: BoxFit.cover, filterQuality: FilterQuality.medium, errorBuilder: (_, _, _) => initial)
-            : user?.photoUrl != null
-                ? Image.network(user!.photoUrl!, fit: BoxFit.cover, filterQuality: FilterQuality.medium, errorBuilder: (_, _, _) => initial)
-                : initial;
+            : initial;
         return SizedBox.square(
           dimension: size,
           child: DecoratedBox(
@@ -131,7 +129,7 @@ Future<void> showPhotoOptions(BuildContext context) => showModalBottomSheet<void
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Profile photo', style: ts(17, weight: FontWeight.w600)),
-                  Text(auth.user?.google ?? false ? 'Shown instead of your Google photo' : 'Saved to your account', style: ts(12, color: p.textSubtle)),
+                  Text('Saved to your account', style: ts(12, color: p.textSubtle)),
                 ]),
               ),
             ]),
